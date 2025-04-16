@@ -1,7 +1,3 @@
-﻿# Ownaudio
-
-Ownaudio is a cross-platform C# audio library that provides a high-level API for audio playback, recording, and processing. It leverages FFmpeg for audio decoding and PortAudio for audio I/O, offering a simple and unified interface for audio operations.
-
 <a href="../../wiki/OwnAudio-first-steps">
   <img src="https://img.shields.io/badge/Wiki-OwnAudio%20API%20first%20step-blue" alt="Wiki OwnAudio first steps">
 </a>
@@ -9,6 +5,15 @@ Ownaudio is a cross-platform C# audio library that provides a high-level API for
 <a href="../../wiki/How-to-use-OwnAudio's-built‐in-effects">
   <img src="https://img.shields.io/badge/Wiki-OwnAudio%20API%20FX%20processor-blue" alt="Wiki OwnAudio FX processor">
 </a>
+
+<a href="https://www.buymeacoffee.com/ModernMube">
+  <img src="https://img.shields.io/badge/Support-Buy%20Me%20A%20Coffe-yellow" alt="Buy Me a Coffe">
+</a>
+
+ # Ownaudio
+
+Ownaudio is a cross-platform C# audio library that provides a high-level API for audio playback, recording, and processing. It leverages FFmpeg for audio decoding and PortAudio for audio I/O, offering a simple and unified interface for audio operations.
+
 
 ## Features
 
@@ -37,6 +42,14 @@ You can add this library to your project via NuGet (when published) or by direct
 
 You will find the required files in the LIBS folder in a compressed file. 
 Extract the package appropriate for your operating system into the folder containing the compressed file.
+You can also extract the files to a different folder than the default one. 
+In this case, you will need to specify its path when initializing OwnAudio.
+
+```csharp
+// Initialize Ownaudio
+OwnAudio.Initialize("/ffmpegpath");
+```
+
 Depending on your operating system, you will need the following:
 
 #### Windows
