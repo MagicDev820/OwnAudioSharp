@@ -38,6 +38,8 @@ public sealed partial class OwnAudioEngine : IAudioEngine
     private readonly ConcurrentBag<float[]> _outputBufferPool = new ConcurrentBag<float[]>();
     private float[]? _silenceBuffer;
 
+    private Stopwatch _stopwatch = new Stopwatch();
+
     /// <summary>
     /// Initializes a new instance of the OwnAudioEngine class with output options only.
     /// </summary>
@@ -51,7 +53,7 @@ public sealed partial class OwnAudioEngine : IAudioEngine
     /// It sets up the PortAudio stream with the specified output device parameters.
     /// </remarks>
     public OwnAudioEngine(AudioEngineOutputOptions? outoptions = default, int framesPerBuffer = 512)
-    :this(null, outoptions, framesPerBuffer)
+    : this(null, outoptions, framesPerBuffer)
     {
     }
 
@@ -90,7 +92,7 @@ public sealed partial class OwnAudioEngine : IAudioEngine
     /// and opens the audio stream with the specified configuration.
     /// </remarks>
     private void OwnAudioEngineInitialize()
-    { 
+    {
         unsafe
         {
 #nullable disable
@@ -208,7 +210,7 @@ public sealed partial class OwnAudioEngine : IAudioEngine
                 parameters.hostApiSpecificStreamInfo = outHostApiSpecific;
             }
 
-            IntPtr stream;
+            //IntPtr stream;
 
             unsafe
             {
@@ -222,7 +224,7 @@ public sealed partial class OwnAudioEngine : IAudioEngine
 
 #nullable disable
                 var codeIn = Pa_OpenStream(
-                    new IntPtr(&stream),
+                    out _stream,
                     inparametersPtr,
                     parametersPtr,
                     _outoptions.SampleRate,
@@ -234,7 +236,8 @@ public sealed partial class OwnAudioEngine : IAudioEngine
                 Debug.WriteLine(codeIn.PaErrorToText());
             }
 
-            _stream = stream;
+            //_stream = stream;
+            //Stopwatch.StartNew();
         }
     }
 
@@ -295,7 +298,7 @@ public sealed partial class OwnAudioEngine : IAudioEngine
         };
 
         IntPtr ptr = Marshal.AllocHGlobal(Marshal.SizeOf<PaWasapiStreamInfo>());
-        Marshal.StructureToPtr(wasapiStreamInfo, ptr, true); 
+        Marshal.StructureToPtr(wasapiStreamInfo, ptr, true);
 
         Debug.WriteLine($"Created WasapiStreamInfo pointer: {ptr}");
         return ptr;
@@ -366,7 +369,6 @@ public sealed partial class OwnAudioEngine : IAudioEngine
     /// if the audio stream is currently in a stopped state.
     /// </remarks>
     public int OwnAudioEngineStopped() { return Pa_IsStreamStopped(_stream); }
-
 
     /// <summary>
     /// Starts the audio engine.
@@ -461,6 +463,7 @@ public sealed partial class OwnAudioEngine : IAudioEngine
                 _outputBufferQueue.Enqueue(buffer);
             }
         }
+        _stopwatch.Restart();
     }
 
     /// <summary>
@@ -483,7 +486,7 @@ public sealed partial class OwnAudioEngine : IAudioEngine
         }
 
         int waitCount = 0;
-        int maxWait = 20; // Adjust as needed
+        int maxWait = 20;
 
         while (!_inputBufferQueue.TryDequeue(out samples) && waitCount < maxWait)
         {
