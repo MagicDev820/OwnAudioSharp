@@ -22,6 +22,10 @@ Ownaudio is a cross-platform C# audio library that provides a high-level API for
 - **Real-time audio processing** with custom sample processors
 - **Audio data visualize** customizable waveform display
 
+## Sample Application
+
+Check out the sample application [OwnAudioSharpDemo](https://github.com/ModernMube/OwnAudioSharpDemo) that demonstrates the capabilities of the OwnAudioSharp audio library through an Avalonia MVVM application using ReactiveUI. MainWindowViewModel.cs contains the core logic for audio processing, playback, effects application, and UI control.
+
 ## Documentation
 
  <a href="../../wiki/OwnAudio-first-steps">
@@ -64,7 +68,11 @@ The library will attempt to find these dependencies in standard system locations
 
 ## Installation
 
-You can add this library to your project via NuGet (OwnAudioSharp) or by directly referencing the project.
+You can add this library to your project via NuGet or by directly referencing the project.
+```bash
+NuGet\Install-Package OwnAudioSharp
+
+```
 
 ## Optional dependencies: Portaudio and FFmpeg
 
