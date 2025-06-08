@@ -1,6 +1,7 @@
 ﻿using Ownaudio.Processors;
 using Ownaudio.Sources.Extensions;
 using System;
+using System.Threading;
 
 namespace Ownaudio.Sources
 {

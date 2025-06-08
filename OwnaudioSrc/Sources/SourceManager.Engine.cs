@@ -1,9 +1,7 @@
 using Ownaudio.Engines;
 using Ownaudio.Sources.Extensions;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,7 +14,7 @@ public unsafe partial class SourceManager
     /// Pre-allocated buffer for audio mixing operations to avoid frequent memory allocations.
     /// </summary>
     private float[] _mixBuffer;
-    
+
     /// <summary>
     /// Tracks the last allocated mix buffer size to determine when reallocation is needed.
     /// </summary>
@@ -24,7 +22,6 @@ public unsafe partial class SourceManager
 
     /// <summary>
     /// The main mixing engine that combines multiple audio sources into a single output stream.
-    /// Runs continuously while the SourceManager is in an active state.
     /// </summary>
     /// <remarks>
     /// This method performs the core audio mixing operations:
@@ -46,7 +43,6 @@ public unsafe partial class SourceManager
         TimeSpan lastKnownPosition = Position;
         bool seekJustHappened = false;
 
-        // Single buffer allocation at startup
         int maxLength = CalculateMaxBufferLength();
         EnsureMixBufferAllocated(maxLength);
 
@@ -58,7 +54,7 @@ public unsafe partial class SourceManager
             if (IsSeeking)
             {
                 seekJustHappened = true;
-                Thread.Sleep(1); // Original sleep - simple and effective
+                Thread.Yield();
                 FastClear(_mixBuffer, maxLength);
                 continue;
             }
@@ -71,12 +67,11 @@ public unsafe partial class SourceManager
                 bool allSourcesReady = Sources.All(src => src.SourceSampleData.Count > 0 || src.State == SourceState.Idle);
                 if (!allSourcesReady)
                 {
-                    Thread.Sleep(5);
+                    Thread.Yield();
                     continue;
                 }
             }
 
-            // Clear mix buffer - simple and fast
             FastClear(_mixBuffer, maxLength);
 
             if (!Sources.Any(p => p.SourceSampleData.Count() > 0))
@@ -90,8 +85,8 @@ public unsafe partial class SourceManager
                 {
                     if (!Sources.Any(p => p.SourceSampleData.Count() > 0))
                     {
-                        Engine?.Send(_mixBuffer.AsSpan(0, maxLength)); // Silence
-                        Thread.Sleep(1);
+                        Engine?.Send(_mixBuffer.AsSpan(0, maxLength));
+                        Thread.Yield();
                         continue;
                     }
                 }
@@ -120,25 +115,20 @@ public unsafe partial class SourceManager
 
             if (maxLength > 0)
             {
-                // Source mixing - simple scalar operation
                 if (Sources.Count() > 0 && useSources && State == SourceState.Playing)
                 {
                     ProcessSourceMixingSimple(lastKnownPosition);
                 }
 
-                // Input recording mixing
                 if (IsRecorded && Engine is not null)
                 {
                     ProcessInputMixingSimple();
                 }
 
-                // Apply sample processors
                 ProcessSampleProcessors(_mixBuffer.AsSpan(0, maxLength));
 
-                // Send to audio engine
                 Engine?.Send(_mixBuffer.AsSpan(0, maxLength));
 
-                // Update position
                 if (State == SourceState.Playing)
                 {
                     double processedTimeMs = (maxLength / channelCount) * sampleDurationMs;
@@ -179,7 +169,6 @@ public unsafe partial class SourceManager
     /// </remarks>
     private void ProcessSourceMixingSimple(TimeSpan lastKnownPosition)
     {
-        // Sync check only if there are multiple sources
         if (Sources.Count > 1)
         {
             TimeSpan minPos = TimeSpan.MaxValue;
@@ -203,7 +192,6 @@ public unsafe partial class SourceManager
             }
         }
 
-        // Simple mixing - scalar but fast
         foreach (ISource src in Sources)
         {
             if (src.SourceSampleData.TryDequeue(out float[]? samples))
@@ -212,7 +200,6 @@ public unsafe partial class SourceManager
                 {
                     int mixLength = Math.Min(samples.Length, _mixBuffer.Length);
 
-                    // Simple scalar mixing
                     for (int i = 0; i < mixLength; i++)
                     {
                         _mixBuffer[i] += samples[i];
@@ -221,7 +208,6 @@ public unsafe partial class SourceManager
                 }
                 finally
                 {
-                    // Return to pool only for large buffers
                     SimpleAudioBufferPool.Return(samples);
                 }
             }
@@ -252,7 +238,6 @@ public unsafe partial class SourceManager
 
             try
             {
-                // Simple input mixing
                 MixInputSimple(
                     inputBuffer: inputBuffer.AsSpan(),
                     mixedBuffer: _mixBuffer.AsSpan(),
@@ -267,7 +252,6 @@ public unsafe partial class SourceManager
             }
             finally
             {
-                // Return input buffer to pool if worthwhile
                 SimpleAudioBufferPool.Return(inputBuffer);
             }
         }
@@ -324,7 +308,7 @@ public unsafe partial class SourceManager
 
         return maxLength > 0 ? maxLength : EngineFramesPerBuffer * (int)OutputEngineOptions.Channels;
     }
-    
+
     /// <summary>
     /// Optimized mixing function for different channel configurations.
     /// </summary>
@@ -348,13 +332,12 @@ public unsafe partial class SourceManager
     {
         if (inputChannels == 1 && outputChannels == 2)
         {
-            // Mono → Stereo
             int frames = inputBuffer.Length;
             for (int frame = 0; frame < frames && frame * 2 + 1 < mixedBuffer.Length; frame++)
             {
                 float sample = FastClamp(inputBuffer[frame] * mixingGain);
-                mixedBuffer[frame * 2] += sample;     // Left
-                mixedBuffer[frame * 2 + 1] += sample; // Right
+                mixedBuffer[frame * 2] += sample;
+                mixedBuffer[frame * 2 + 1] += sample;
 
                 mixedBuffer[frame * 2] = FastClamp(mixedBuffer[frame * 2]);
                 mixedBuffer[frame * 2 + 1] = FastClamp(mixedBuffer[frame * 2 + 1]);
@@ -362,7 +345,6 @@ public unsafe partial class SourceManager
         }
         else if (inputChannels == 2 && outputChannels == 1)
         {
-            // Stereo → Mono
             int frames = inputBuffer.Length / 2;
             for (int frame = 0; frame < frames && frame < mixedBuffer.Length; frame++)
             {
@@ -376,7 +358,6 @@ public unsafe partial class SourceManager
         }
         else if (inputChannels == outputChannels)
         {
-            // Identical channels
             int length = Math.Min(inputBuffer.Length, mixedBuffer.Length);
             for (int i = 0; i < length; i++)
             {
@@ -422,17 +403,17 @@ public unsafe partial class SourceManager
         lock (_lock)
         {
             float[] samplesArray = samples.ToArray();
-            Task.Run(() => 
+            Task.Run(() =>
             {
                 if (OutputEngineOptions.Channels == OwnAudioEngine.EngineChannels.Stereo)
                     OutputLevels = CalculateAverageStereoLevels(samplesArray);
                 else
                     OutputLevels = CalculateAverageMonoLevel(samplesArray);
             });
-            
+
         }
 
-        if (IsWriteData) //Save data to file
+        if (IsWriteData)
         {
             var samplesArray = samples.ToArray();
             Task.Run(() => { SaveSamplesToFile(samplesArray, writefilePath); });
@@ -462,29 +443,25 @@ public unsafe partial class SourceManager
             return (0f, 0f);
         }
 
-        // We use absolute values because the signal level can be negative.
         float leftChannelSum = 0;
         float rightChannelSum = 0;
         int leftSampleCount = 0;
         int rightSampleCount = 0;
 
-        // Left channel: 0, 2, 4, ...
-        // Right channel: 1, 3, 5, ...
         for (int i = 0; i < stereoAudioData.Length; i++)
         {
-            if (i % 2 == 0) // Left channel (even indices)
+            if (i % 2 == 0)
             {
                 leftChannelSum += Math.Abs(stereoAudioData[i]);
                 leftSampleCount++;
             }
-            else // Right channel (odd indices)
+            else
             {
                 rightChannelSum += Math.Abs(stereoAudioData[i]);
                 rightSampleCount++;
             }
         }
 
-        // Calculating averages
         float leftAverage = leftSampleCount > 0 ? leftChannelSum / leftSampleCount : 0;
         float rightAverage = rightSampleCount > 0 ? rightChannelSum / rightSampleCount : 0;
 
@@ -571,20 +548,20 @@ public unsafe partial class SourceManager
     /// </remarks>
     private bool InitializeEngine()
     {
-        if (OwnAudio.IsPortAudioInitialized && Engine is null)  // Portaudio engine initialize
+        if (OwnAudio.IsPortAudioInitialized && Engine is null)
         {
             if (OwnAudio.DefaultInputDevice.MaxInputChannels > 0 && IsRecorded)
                 Engine = new OwnAudioEngine(InputEngineOptions, OutputEngineOptions, EngineFramesPerBuffer);
             else
                 Engine = new OwnAudioEngine(OutputEngineOptions, EngineFramesPerBuffer);
         }
-        else if(!OwnAudio.IsPortAudioInitialized && OwnAudio.IsMiniAudioInitialized && Engine is null)  // Miniaudio engine initialize
+        else if (!OwnAudio.IsPortAudioInitialized && OwnAudio.IsMiniAudioInitialized && Engine is null)
         {
             if (OwnAudio.DefaultInputDevice.MaxInputChannels > 0 && IsRecorded)
             {
                 InputEngineOptions = new AudioEngineInputOptions(OutputEngineOptions.Channels, OutputEngineOptions.SampleRate);
                 Engine = new OwnAudioMiniEngine(InputEngineOptions, OutputEngineOptions, EngineFramesPerBuffer);
-            }                  
+            }
             else
                 Engine = new OwnAudioMiniEngine(OutputEngineOptions, EngineFramesPerBuffer);
         }
@@ -634,9 +611,9 @@ public unsafe partial class SourceManager
     private static void FastClear(float[] buffer, int length)
     {
         if (length <= 1024)
-            buffer.AsSpan(0, length).Clear(); // Span.Clear - optimized for smaller buffers
+            buffer.AsSpan(0, length).Clear();
         else
-            Array.Clear(buffer, 0, length); // Array.Clear - more efficient for larger buffers
+            Array.Clear(buffer, 0, length);
     }
 
     /// <summary>
@@ -656,7 +633,6 @@ public unsafe partial class SourceManager
         if (Engine != null)
         {
             Engine.Dispose();
-
             Engine = null;
         }
     }

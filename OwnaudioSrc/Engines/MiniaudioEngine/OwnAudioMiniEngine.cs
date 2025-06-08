@@ -25,21 +25,22 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
 
     /// <summary>
     /// Maximum number of buffers that can be queued before dropping audio data.
-    /// Reduced for lower latency.
+    /// Platform-specific values for optimal performance.
     /// </summary>
-    private const int MaxQueueSize = 5;
+    private static int MaxQueueSize => (OperatingSystem.IsMacOS() || OperatingSystem.IsIOS()) ? 80 : 16;
 
     /// <summary>
     /// Maximum number of milliseconds to wait when trying to dequeue input data.
-    /// Reduced for lower latency.
+    /// Platform-specific values for optimal performance.
     /// </summary>
-    private const int MaxInputWaitTime = 2;
+    private static int MaxInputWaitTime => (OperatingSystem.IsMacOS() || OperatingSystem.IsIOS()) ? 10 : 2;
 
     /// <summary>
     /// Sleep duration in milliseconds when output buffer queue is full.
-    /// Reduced for lower latency.
+    /// Platform-specific values for optimal performance.
     /// </summary>
-    private const int OutputBufferWaitTime = 2;
+    private static int OutputBufferWaitTime => (OperatingSystem.IsMacOS() || OperatingSystem.IsIOS()) ? 10 : 2;
+
 
     #endregion
 
@@ -62,7 +63,7 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     private GCHandle? _playbackEngineHandle;
     private GCHandle? _captureEngineHandle;
 
-    // Performance monitoring (can be removed in release builds)
+    // Performance monitoring
     private readonly Stopwatch _performanceStopwatch = new();
 
     #endregion
@@ -134,7 +135,7 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
         if (_outputOptions.Channels <= 0) return;
 
         _playbackEngine = new MiniAudioEngine(
-            sampleRate: _outputOptions.SampleRate,
+            sampleRate: (int)_outputOptions.SampleRate,
             deviceType: EngineDeviceType.Playback,
             sampleFormat: EngineAudioFormat.F32,
             channels: (int)_outputOptions.Channels
@@ -151,7 +152,7 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
         if (_inputOptions.Channels <= 0) return;
 
         _captureEngine = new MiniAudioEngine(
-            sampleRate: _inputOptions.SampleRate,
+            sampleRate: (int)_inputOptions.SampleRate,
             deviceType: EngineDeviceType.Capture,
             sampleFormat: EngineAudioFormat.F32,
             channels: (int)_inputOptions.Channels
@@ -170,15 +171,14 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     private void InitializeBufferPools()
     {
         int outputBufferSize = _framesPerBuffer * (int)_outputOptions.Channels;
-        // Input buffer size is dynamic, but we can pre-allocate a few common sizes if needed.
-        // For now, we rely on GetOrCreateInputBuffer to handle allocation/pooling.
+        int inputBufferSize = _framesPerBuffer * (int)_inputOptions.Channels * 4;
 
-        LogBufferPoolInitialization(outputBufferSize);
+        LogBufferPoolInitialization(outputBufferSize, inputBufferSize);
 
         // Pre-allocate output buffers
         if (_outputOptions.Channels > 0)
         {
-            for (int i = 0; i < MaxQueueSize * 2; i++) // Allocate more than max queue size to reduce initial allocations
+            for (int i = 0; i < MaxQueueSize * 2; i++)
             {
                 _outputBufferPool.Add(new float[outputBufferSize]);
             }
@@ -189,11 +189,12 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     /// Logs buffer pool initialization details for debugging purposes.
     /// </summary>
     /// <param name="outputBufferSize">Size of output buffers in samples.</param>
-    private static void LogBufferPoolInitialization(int outputBufferSize)
+    /// <param name="inputBufferSize">Size of input buffers in samples.</param>
+    private static void LogBufferPoolInitialization(int outputBufferSize, int inputBufferSize)
     {
         Debug.WriteLine("Initializing audio buffer pools:");
         Debug.WriteLine($"  Output buffers: {outputBufferSize} samples");
-        Debug.WriteLine($"  Input buffer pool size: dynamic (handled by GetOrCreateInputBuffer)");
+        Debug.WriteLine($"  Input buffer pool size: {inputBufferSize} samples (dynamic sizing)");
     }
 
     #endregion
@@ -269,7 +270,8 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
         else
         {
             // Fill with silence when no data is available
-            Array.Clear(args.Buffer, 0, args.SampleCount);
+            //Array.Clear(args.Buffer, 0, args.SampleCount);
+            FastClear(args.Buffer, args.SampleCount);
         }
     }
 
@@ -373,27 +375,16 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     /// </example>
     public void Send(Span<float> samples)
     {
-        if (_playbackEngine == null)
+        if (_playbackEngine == null) return;
+        if (!ValidateSampleSize(samples)) return;
+
+        if (!WaitForOutputQueueSpace(50)) 
         {
-            Debug.WriteLine("Warning: Cannot send audio data - no playback engine available.");
-            return;
+            Debug.WriteLine("Dropping audio samples due to queue overflow");
+            return; 
         }
 
-        if (!ValidateSampleSize(samples))
-        {
-            return;
-        }
-
-        WaitForOutputQueueSpace();
-
-        if (_outputBufferQueue.Count < MaxQueueSize)
-        {
-            EnqueueOutputBuffer(samples);
-        }
-        else
-        {
-            Debug.WriteLine("Output buffer queue full after wait period. Dropping audio samples.");
-        }
+        EnqueueOutputBuffer(samples);
 
         _performanceStopwatch.Restart();
     }
@@ -417,12 +408,22 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     /// <summary>
     /// Waits briefly if the output buffer queue is at capacity.
     /// </summary>
-    private void WaitForOutputQueueSpace()
+    private bool WaitForOutputQueueSpace(int timeoutMs = 50) // Max 50ms várakozás
     {
-        if (_outputBufferQueue.Count >= MaxQueueSize)
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+        while (_outputBufferQueue.Count >= MaxQueueSize)
         {
-            Thread.Sleep(OutputBufferWaitTime);
+            if (stopwatch.ElapsedMilliseconds >= timeoutMs)
+            {
+                Debug.WriteLine($"Queue wait timeout after {timeoutMs}ms - dropping samples");
+                return false; 
+            }
+
+            Thread.Sleep(1);
         }
+
+        return true;
     }
 
     /// <summary>
@@ -518,11 +519,13 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
         samples = null!;
         int waitCount = 0;
 
+#nullable disable
         while (!_inputBufferQueue.TryDequeue(out samples) && waitCount < MaxInputWaitTime)
         {
             Thread.Sleep(1);
             waitCount++;
         }
+#nullable restore
     }
 
     /// <summary>
@@ -533,7 +536,8 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     {
         int expectedSize = _framesPerBuffer * (int)_inputOptions.Channels;
         float[] silentBuffer = new float[expectedSize];
-        Array.Clear(silentBuffer, 0, silentBuffer.Length);
+        //Array.Clear(silentBuffer, 0, silentBuffer.Length);
+        FastClear(silentBuffer, silentBuffer.Length);
 
         Debug.WriteLine($"No input data available - returning silence ({expectedSize} samples)");
         return silentBuffer;
@@ -586,13 +590,16 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     }
 
     /// <summary>
-    /// Returns a numeric value about the activity of the audio engine
+    /// Checks whether any audio engines are currently active and running.
     /// </summary>
     /// <returns>
-    /// 0 - the engine not playing or recording
-    /// 1 - the engine plays or records
-    /// negative value if there is an error
+    /// 1 if at least one engine (playback or capture) is running;
+    /// 0 if all engines are stopped or no engines are available.
     /// </returns>
+    /// <remarks>
+    /// This method provides a simple integer return value for compatibility with C-style APIs
+    /// that expect integer status codes rather than boolean values.
+    /// </remarks>
     public int OwnAudioEngineActivate()
     {
         bool isAnyEngineRunning = IsPlaybackEngineRunning() || IsCaptureEngineRunning();
@@ -600,13 +607,16 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     }
 
     /// <summary>
-    /// It returns a value whether the motor is stopped or running
+    /// Checks whether all audio engines are currently stopped.
     /// </summary>
     /// <returns>
-    /// 0 - the engine running
-    /// 1 - the engine stopped
-    /// negative value if there is an error
+    /// 1 if all engines are stopped or no engines are available;
+    /// 0 if at least one engine is currently running.
     /// </returns>
+    /// <remarks>
+    /// This method provides a simple integer return value for compatibility with C-style APIs.
+    /// It returns the inverse of the OwnAudioEngineActivate method.
+    /// </remarks>
     public int OwnAudioEngineStopped()
     {
         bool isAnyEngineRunning = IsPlaybackEngineRunning() || IsCaptureEngineRunning();
@@ -779,7 +789,7 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
                 return false;
             }
 
-            DeviceInfo targetDevice = FindDeviceByName(engine, deviceName, isInputDevice)!;
+            DeviceInfo? targetDevice = FindDeviceByName(engine, deviceName, isInputDevice);
             if (targetDevice == null)
             {
                 return false;
@@ -902,7 +912,7 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
     /// - Unmanaged GC handles used for engine interoperability
     /// 
     /// The method is safe to call multiple times and will only perform cleanup on the first call.
-    /// Any errors during disposal are logged but do not prevent the method from completing.
+    /// Any errors during disposal are logged but do not prevent the cleanup process from completing.
     /// </remarks>
     /// <example>
     /// <code>
@@ -1002,6 +1012,25 @@ public sealed class OwnAudioMiniEngine : IAudioEngine
             handleField.Value.Free();
             handleField = null;
         }
+    }
+
+    /// <summary>
+    /// Efficiently clears a float array buffer using optimized methods based on buffer size.
+    /// </summary>
+    /// <param name="buffer">The float array buffer to clear.</param>
+    /// <param name="length">The number of elements to clear from the start of the buffer.</param>
+    /// <remarks>
+    /// This method uses size-based optimization:
+    /// - For buffers ≤1024 elements: Uses Span.Clear() which is optimized for smaller buffers
+    /// - For larger buffers: Uses Array.Clear() which is more efficient for larger memory blocks
+    /// This approach provides better performance across different buffer sizes.
+    /// </remarks>
+    private static void FastClear(float[] buffer, int length)
+    {
+        if (length <= 1024)
+            buffer.AsSpan(0, length).Clear(); // Span.Clear - optimized for smaller buffers
+        else
+            Array.Clear(buffer, 0, length); // Array.Clear - more efficient for larger buffers
     }
 
     #endregion

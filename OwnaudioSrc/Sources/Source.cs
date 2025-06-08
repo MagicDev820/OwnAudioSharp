@@ -427,6 +427,8 @@ public partial class Source : ISource
         State = SourceState.Idle;
         EnsureThreadsDone();
 
+        DisposeEngineResources();
+
         CurrentDecoder?.Dispose();
         while (Queue.TryDequeue(out _)) { }
         while (SourceSampleData.TryDequeue(out _)) { }
