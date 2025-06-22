@@ -7,34 +7,73 @@ namespace Simpleplayer
     {
         static async Task Main(string[] args)
         {
-            if(OwnAudio.Initialize())
+            if (OwnAudio.Initialize())
             {
-                SourceManager manager = SourceManager.Instance;
+                try
+                {
+                    SourceManager manager = SourceManager.Instance;
 
-                await manager.AddOutputSource("path/audio.mp3");
+                    string audioFilePath = @"input/audio.mp3";
 
-                manager.Play();
+                    // Check if file exists
+                    if (!File.Exists(audioFilePath))
+                    {
+                        Console.WriteLine($"Audio file not found: {audioFilePath}");
+                        return;
+                    }
 
-                Console.Clear();
-                Console.WriteLine("Hi! Ownaudio user");
-                Console.WriteLine("Default output device: " + OwnAudio.DefaultOutputDevice.Name);
+                    bool loaded = await manager.AddOutputSource(audioFilePath);
 
-                Console.WriteLine("Press any key to stop playback...");
-                Console.Read();
+                    if (!loaded)
+                    {
+                        Console.WriteLine("Failed to load audio file!");
+                        return;
+                    }
 
-                manager.Stop();
+                    manager.Play();
 
-                manager.Reset();
-                OwnAudio.Free();
+                    Console.Clear();
+                    Console.WriteLine("Hi! Ownaudio user");
+                    Console.WriteLine($"Default output device: {OwnAudio.DefaultOutputDevice.Name}");
+                    Console.WriteLine($"Audio duration: {manager.Duration}");
+                    Console.WriteLine("Press any key to stop playback...");
+
+                    Console.Read();
+
+                    manager.Stop();
+                    manager.Reset();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error during playback: {ex.Message}");
+                }
+                finally
+                {
+                    OwnAudio.Free();
+                }
             }
             else
             {
-                if (!OwnAudio.IsFFmpegInitialized || !OwnAudio.IsPortAudioInitialized)
+                Console.WriteLine("Library initialization failed!");
+
+                if (!OwnAudio.IsFFmpegInitialized)
                 {
-                    Console.WriteLine("library initialization failed!");
-                    Console.WriteLine("Unpack the files in the LIB directory!");
+                    Console.WriteLine("- FFmpeg initialization failed");
+                }
+
+                if (!OwnAudio.IsPortAudioInitialized)
+                {
+                    Console.WriteLine("- PortAudio initialization failed");
+                }
+
+                if (!OwnAudio.IsMiniAudioInitialized)
+                {
+                    Console.WriteLine("- MiniAudio initialization failed");
                 }
             }
+
+            Console.WriteLine("Press any key to exit...");
+            Console.Read();
         }
     }
 }
