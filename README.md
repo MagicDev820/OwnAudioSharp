@@ -30,6 +30,7 @@ OwnAudio is a cross-platform C# audio library that provides a high-level API for
 - **Real-time audio processing** with custom sample processors
 - **Audio data visualization** customizable waveform display
 - **Built-in audio effects** (Reverb, Delay, Distortion, Equalizer, Compressor, etc.)
+- **Detecting musical chords from audio data** Real-time or offline chord detection from musical notes
 
 ## 🚧 Work in Progress
 - [x] Extracting musical sounds from the audio source.
@@ -83,8 +84,8 @@ The table below summarizes the supported operating systems, the APIs used, and t
 | Windows    | PortAudio 2, MiniAudio, FFmpeg 6 | Tested       |
 | Linux      | PortAudio 2, MiniAudio, FFmpeg 6 | Tested       |
 | macOS      | PortAudio 2, MiniAudio, FFmpeg 6 | Tested       |
-| Android    | MiniAudio                      | under development  |
-| iOS        | MiniAudio                      | under development  |
+| Android    | MiniAudio                      | This project is tested with BrowserStack  |
+| iOS        | MiniAudio                      | This project is tested with BrowserStack  |
 
 The library will attempt to find these dependencies in standard system locations but also supports specifying custom paths.
 
