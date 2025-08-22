@@ -5,6 +5,60 @@ using System.Runtime.CompilerServices;
 namespace Ownaudio.Fx
 {
     /// <summary>
+    /// Limiter presets for different audio processing scenarios
+    /// </summary>
+    public enum LimiterPreset
+    {
+        /// <summary>
+        /// Mastering limiter - transparent peak control for final mix
+        /// Conservative threshold, brick wall ceiling, medium release for transparent limiting
+        /// </summary>
+        Mastering,
+
+        /// <summary>
+        /// Broadcast limiter - aggressive peak control for radio/streaming
+        /// Lower threshold, tight ceiling, fast release for consistent loudness
+        /// </summary>
+        Broadcast,
+
+        /// <summary>
+        /// Live performance - reliable peak protection for live audio
+        /// Medium threshold, safe ceiling, fast response for real-time protection
+        /// </summary>
+        Live,
+
+        /// <summary>
+        /// Drum bus limiter - punchy transient limiting for drum groups
+        /// High threshold, quick response, short lookahead to maintain punch
+        /// </summary>
+        DrumBus,
+
+        /// <summary>
+        /// Vocal safety - gentle limiting for vocal recordings
+        /// High threshold, soft ceiling, longer release for natural vocal sound
+        /// </summary>
+        VocalSafety,
+
+        /// <summary>
+        /// Bass limiting - specialized limiting for low-frequency content
+        /// Medium threshold, controlled release to avoid pumping on bass content
+        /// </summary>
+        Bass,
+
+        /// <summary>
+        /// Podcast/dialog - optimized for spoken word content
+        /// Conservative settings with smooth response for speech intelligibility
+        /// </summary>
+        Podcast,
+
+        /// <summary>
+        /// Aggressive style - heavy limiting for electronic/dance music
+        /// Low threshold, tight ceiling, fast response for loud, consistent output
+        /// </summary>
+        Aggressive
+    }
+
+    /// <summary>
     /// Professional audio limiter with look-ahead and smooth gain reduction
     /// </summary>
     public class Limiter : SampleProcessorBase
@@ -29,7 +83,6 @@ namespace Ownaudio.Fx
         private const float DEFAULT_CEILING = -0.1f;    // dB
         private const float DEFAULT_RELEASE = 50.0f;    // ms
         private const float DEFAULT_LOOKAHEAD = 5.0f;   // ms
-
         public bool IsEnabled { get; set; } = true;
 
         /// <summary>
@@ -128,6 +181,124 @@ namespace Ownaudio.Fx
             _targetGain = 1.0f;
             _delayIndex = 0;
             _envelopeIndex = 0;
+        }
+
+        /// <summary>
+        /// Set limiter parameters using predefined presets
+        /// </summary>
+        public void SetPreset(LimiterPreset preset)
+        {
+            switch (preset)
+            {
+                case LimiterPreset.Mastering:
+                    // Transparent mastering limiting - catches only the peaks
+                    // High threshold for minimal processing, conservative ceiling
+                    SetParameters(
+                        threshold: -1.0f,    // -1 dB - only catches true peaks
+                        ceiling: -0.1f,      // -0.1 dB - safe digital ceiling
+                        release: 100f        // 100ms - smooth, transparent release
+                    );
+                    break;
+
+                case LimiterPreset.Broadcast:
+                    // Aggressive broadcast limiting for consistent loudness
+                    // Lower threshold for tighter control, fast release to avoid pumping
+                    SetParameters(
+                        threshold: -6.0f,    // -6 dB - catches more of the signal
+                        ceiling: -0.3f,      // -0.3 dB - extra safety margin for broadcast
+                        release: 25f         // 25ms - fast release for consistency
+                    );
+                    break;
+
+                case LimiterPreset.Live:
+                    // Live performance protection - reliable peak limiting
+                    // Balanced settings for real-time protection without artifacts
+                    SetParameters(
+                        threshold: -3.0f,    // -3 dB - good balance of control and transparency
+                        ceiling: -0.5f,      // -0.5 dB - extra safety for live systems
+                        release: 50f         // 50ms - medium release for stability
+                    );
+                    break;
+
+                case LimiterPreset.DrumBus:
+                    // Drum bus limiting - preserves transient punch
+                    // Higher threshold to preserve drum transients, quick response
+                    SetParameters(
+                        threshold: -2.0f,    // -2 dB - allows drum punch through
+                        ceiling: -0.1f,      // -0.1 dB - standard ceiling
+                        release: 15f         // 15ms - fast release to avoid sustain limiting
+                    );
+                    break;
+
+                case LimiterPreset.VocalSafety:
+                    // Vocal safety limiting - gentle peak control for vocals
+                    // High threshold for natural sound, longer release for smoothness
+                    SetParameters(
+                        threshold: -4.0f,    // -4 dB - gentle vocal limiting
+                        ceiling: -0.2f,      // -0.2 dB - safe ceiling
+                        release: 200f        // 200ms - smooth, natural release for vocals
+                    );
+                    break;
+
+                case LimiterPreset.Bass:
+                    // Bass limiting - specialized for low-frequency content
+                    // Prevents bass from causing system overload, controlled release
+                    SetParameters(
+                        threshold: -5.0f,    // -5 dB - controls bass dynamics
+                        ceiling: -0.1f,      // -0.1 dB - standard ceiling
+                        release: 150f        // 150ms - prevents pumping on bass content
+                    );
+                    break;
+
+                case LimiterPreset.Podcast:
+                    // Podcast/dialog limiting - optimized for speech
+                    // Conservative settings that maintain speech intelligibility
+                    SetParameters(
+                        threshold: -8.0f,    // -8 dB - gentle limiting for speech
+                        ceiling: -0.5f,      // -0.5 dB - extra safety for dialog
+                        release: 300f        // 300ms - slow, smooth release for natural speech
+                    );
+                    break;
+
+                case LimiterPreset.Aggressive:
+                    // Aggressive limiting for electronic/dance music
+                    // Heavy limiting for maximum loudness and consistency
+                    SetParameters(
+                        threshold: -10.0f,   // -10 dB - heavy limiting
+                        ceiling: -0.1f,      // -0.1 dB - standard ceiling
+                        release: 10f         // 10ms - very fast release for aggressive sound
+                    );
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Get current threshold in dB for UI display
+        /// </summary>
+        public float ThresholdDb => LinearToDb(_threshold);
+
+        /// <summary>
+        /// Get current ceiling in dB for UI display  
+        /// </summary>
+        public float CeilingDb => LinearToDb(_ceiling);
+
+        /// <summary>
+        /// Get current release time in ms for UI display
+        /// </summary>
+        public float ReleaseMs => -1000.0f / MathF.Log(1.0f - _release) * _sampleRate;
+
+        /// <summary>
+        /// Get current look-ahead time in ms
+        /// </summary>
+        public float LookAheadMs => _lookAheadMs;
+
+        /// <summary>
+        /// Convert linear amplitude to decibels
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static float LinearToDb(float linear)
+        {
+            return 20.0f * MathF.Log10(Math.Max(linear, 1e-6f));
         }
 
         /// <summary>

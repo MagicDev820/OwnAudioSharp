@@ -149,6 +149,12 @@ namespace Ownaudio.Sources
         /// Gets or sets the index of the current sample being processed.
         /// </summary>
         protected int CurrentSampleIndex { get; set; }
+
+        /// <summary>
+        /// Stereo audio output level. 
+        /// In the case of mono signal, only the left channel value changes. 
+        /// </summary>
+        public (float, float)? OutputLevels { get; private set; }
         #endregion
     }
 }

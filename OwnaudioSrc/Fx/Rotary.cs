@@ -4,6 +4,60 @@ using System;
 namespace Ownaudio.Fx
 {
     /// <summary>
+    /// Rotary speaker presets for different musical styles and applications
+    /// </summary>
+    public enum RotaryPreset
+    {
+        /// <summary>
+        /// Classic Hammond organ sound - traditional Leslie cabinet emulation
+        /// Medium speeds, balanced intensity for authentic organ tones
+        /// </summary>
+        Hammond,
+
+        /// <summary>
+        /// Gospel organ style - warm, soulful rotary movement
+        /// Moderate speeds with higher intensity for expressive playing
+        /// </summary>
+        Gospel,
+
+        /// <summary>
+        /// Rock organ - aggressive, cutting rotary sound
+        /// Higher speeds and intensity for rock and prog applications
+        /// </summary>
+        Rock,
+
+        /// <summary>
+        /// Jazz combo - subtle, sophisticated rotary movement
+        /// Lower speeds and gentler intensity for jazz settings
+        /// </summary>
+        Jazz,
+
+        /// <summary>
+        /// Psychedelic - extreme modulation for atmospheric effects
+        /// High speeds and maximum intensity for experimental sounds
+        /// </summary>
+        Psychedelic,
+
+        /// <summary>
+        /// Vintage slow - authentic slow Leslie cabinet sound
+        /// Traditional slow speeds with authentic character
+        /// </summary>
+        VintageSlow,
+
+        /// <summary>
+        /// Vintage fast - authentic fast Leslie cabinet sound  
+        /// Traditional fast speeds with classic tremolo and vibrato
+        /// </summary>
+        VintageFast,
+
+        /// <summary>
+        /// Subtle - gentle rotary effect for ambient applications
+        /// Very low speeds and intensity for background texture
+        /// </summary>
+        Subtle
+    }
+
+    /// <summary>
     /// Rotary speaker simulation with horn and rotor
     /// </summary>
     public class Rotary : SampleProcessorBase
@@ -97,6 +151,95 @@ namespace Ownaudio.Fx
 
             _lowPassFilter = new LowPassFilter(800.0f, sampleRate);
             _highPassFilter = new HighPassFilter(800.0f, sampleRate);
+        }
+
+        /// <summary>
+        /// Set rotary parameters using predefined presets
+        /// </summary>
+        public void SetPreset(RotaryPreset preset)
+        {
+            switch (preset)
+            {
+                case RotaryPreset.Hammond:
+                    // Classic Hammond organ Leslie cabinet sound
+                    // Authentic speeds and balanced intensity for traditional organ tones
+                    HornSpeed = 6.7f;      // Classic Leslie horn speed
+                    RotorSpeed = 1.2f;     // Traditional rotor speed  
+                    Intensity = 0.75f;     // Balanced modulation depth
+                    Mix = 1.0f;            // Full wet signal for authentic sound
+                    IsFast = false;        // Start in slow mode
+                    break;
+
+                case RotaryPreset.Gospel:
+                    // Warm, soulful gospel organ rotary
+                    // Moderate speeds with expressive modulation for emotional playing
+                    HornSpeed = 7.5f;      // Slightly faster horn for expression
+                    RotorSpeed = 1.4f;     // Warm rotor movement
+                    Intensity = 0.85f;     // Higher intensity for expressiveness
+                    Mix = 0.95f;           // Almost full wet for immersive sound
+                    IsFast = false;        // Expressive slow speeds
+                    break;
+
+                case RotaryPreset.Rock:
+                    // Aggressive rock organ sound
+                    // Higher speeds and intensity for cutting through dense mixes
+                    HornSpeed = 9.0f;      // Faster horn for aggression
+                    RotorSpeed = 2.0f;     // Driving rotor speed
+                    Intensity = 0.90f;     // High intensity for presence
+                    Mix = 1.0f;            // Full effect for maximum impact
+                    IsFast = true;         // Start in fast mode for rock energy
+                    break;
+
+                case RotaryPreset.Jazz:
+                    // Subtle, sophisticated jazz combo sound
+                    // Gentler speeds and lower intensity for refined musical settings
+                    HornSpeed = 5.5f;      // Gentler horn movement
+                    RotorSpeed = 0.9f;     // Subtle rotor speed
+                    Intensity = 0.60f;     // Refined modulation depth
+                    Mix = 0.85f;           // Blend with dry signal for subtlety
+                    IsFast = false;        // Smooth slow speeds
+                    break;
+
+                case RotaryPreset.Psychedelic:
+                    // Extreme modulation for experimental and atmospheric sounds
+                    // Maximum parameters for trippy, otherworldly effects
+                    HornSpeed = 12.0f;     // Very fast horn for intense modulation
+                    RotorSpeed = 3.5f;     // Rapid rotor movement
+                    Intensity = 1.0f;      // Maximum intensity for extreme effect
+                    Mix = 1.0f;            // Full wet for maximum impact
+                    IsFast = true;         // Fast mode for intensity
+                    break;
+
+                case RotaryPreset.VintageSlow:
+                    // Authentic vintage Leslie slow cabinet sound
+                    // Traditional slow speeds with classic character
+                    HornSpeed = 6.0f;      // Classic slow horn speed
+                    RotorSpeed = 1.0f;     // Traditional slow rotor
+                    Intensity = 0.70f;     // Vintage modulation depth
+                    Mix = 1.0f;            // Pure rotary sound
+                    IsFast = false;        // Authentic slow mode
+                    break;
+
+                case RotaryPreset.VintageFast:
+                    // Authentic vintage Leslie fast cabinet sound
+                    // Traditional fast speeds with classic tremolo and vibrato
+                    HornSpeed = 6.0f;      // Base speed (will be multiplied by fast mode)
+                    RotorSpeed = 1.0f;     // Base speed (will be multiplied by fast mode)
+                    Intensity = 0.75f;     // Classic fast intensity
+                    Mix = 1.0f;            // Pure rotary sound
+                    IsFast = true;         // Authentic fast mode (18Hz horn, 2Hz rotor)
+                    break;
+
+                case RotaryPreset.Subtle:
+                    // Gentle rotary effect for ambient and background applications
+                    // Very low speeds and intensity for texture without distraction
+                    HornSpeed = 4.0f;      // Very gentle horn movement
+                    RotorSpeed = 0.7f;     // Minimal rotor speed
+                    Intensity = 0.40f;     // Low intensity for subtlety
+                    Mix = 0.60f;           // Heavy blend with dry signal
+                    IsFast = false;        // Slow, ambient movement
+                    break;
+            }
         }
 
         /// <summary>

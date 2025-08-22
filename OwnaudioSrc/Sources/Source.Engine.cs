@@ -1,4 +1,5 @@
 using Ownaudio.Decoders;
+using Ownaudio.Engines;
 using Ownaudio.Sources.Extensions;
 using Ownaudio.Utilities.Extensions;
 using System;
@@ -398,7 +399,7 @@ public partial class Source : ISource
         int availableSpace = _soundTouchBufferCapacity - _soundTouchBufferCount;
         if (samples.Length > availableSpace)
         {
-            EnsureSoundTouchBuffers(); 
+            EnsureSoundTouchBuffers();
             return;
         }
 

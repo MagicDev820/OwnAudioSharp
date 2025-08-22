@@ -4,6 +4,60 @@ using System;
 namespace Ownaudio.Fx
 {
     /// <summary>
+    /// Distortion presets for different audio processing scenarios
+    /// </summary>
+    public enum DistortionPreset
+    {
+        /// <summary>
+        /// Subtle warm overdrive - gentle saturation for adding character
+        /// Low drive, balanced mix for musical warmth without harshness
+        /// </summary>
+        WarmOverdrive,
+
+        /// <summary>
+        /// Classic rock distortion - medium drive with balanced output
+        /// Moderate drive and mix for classic rock guitar tones
+        /// </summary>
+        ClassicRock,
+
+        /// <summary>
+        /// Heavy metal distortion - aggressive saturation for modern metal
+        /// High drive, full wet signal for maximum distortion impact
+        /// </summary>
+        HeavyMetal,
+
+        /// <summary>
+        /// Vintage tube saturation - emulates warm analog tube distortion
+        /// Low to medium drive with subtle mix for vintage character
+        /// </summary>
+        VintageTube,
+
+        /// <summary>
+        /// Bass drive - controlled distortion optimized for bass frequencies
+        /// Medium drive with careful output gain to maintain low-end presence
+        /// </summary>
+        BassDrive,
+
+        /// <summary>
+        /// Fuzz box - extreme vintage-style fuzzy distortion
+        /// Very high drive with unique output characteristics for psychedelic sounds
+        /// </summary>
+        FuzzBox,
+
+        /// <summary>
+        /// Vocal saturation - gentle distortion for adding vocal character
+        /// Very subtle drive perfect for vocal processing and character
+        /// </summary>
+        VocalSaturation,
+
+        /// <summary>
+        /// Bitcrusher style - harsh digital-style distortion
+        /// High drive with reduced output gain for lo-fi digital artifacts
+        /// </summary>
+        DigitalCrush
+    }
+
+    /// <summary>
     /// Distortion effect with overdrive and soft clipping
     /// </summary>
     public class Distortion : SampleProcessorBase
@@ -50,6 +104,79 @@ namespace Ownaudio.Fx
             Drive = drive;
             Mix = mix;
             OutputGain = outputGain;
+        }
+
+        /// <summary>
+        /// Set distortion parameters using predefined presets
+        /// </summary>
+        public void SetPreset(DistortionPreset preset)
+        {
+            switch (preset)
+            {
+                case DistortionPreset.WarmOverdrive:
+                    // Subtle warm saturation for adding musical character
+                    // Low drive for gentle saturation, partial mix to retain clarity
+                    Drive = 1.8f;         // Gentle overdrive amount
+                    Mix = 0.7f;           // 70% wet - retains some clean signal
+                    OutputGain = 0.8f;    // Higher output to compensate for gentle processing
+                    break;
+
+                case DistortionPreset.ClassicRock:
+                    // Balanced rock distortion for classic guitar tones
+                    // Medium drive with full wet signal for traditional rock sound
+                    Drive = 3.5f;         // Classic rock drive level
+                    Mix = 0.9f;           // 90% wet - mostly distorted with slight clean blend
+                    OutputGain = 0.6f;    // Balanced output level
+                    break;
+
+                case DistortionPreset.HeavyMetal:
+                    // Aggressive saturation for modern metal tones
+                    // High drive with full wet signal for maximum impact
+                    Drive = 6.5f;         // High drive for heavy saturation
+                    Mix = 1.0f;           // 100% wet - full distortion
+                    OutputGain = 0.4f;    // Lower output due to high drive level
+                    break;
+
+                case DistortionPreset.VintageTube:
+                    // Warm analog tube emulation
+                    // Medium-low drive with subtle mix for vintage warmth
+                    Drive = 2.2f;         // Tube-style gentle saturation
+                    Mix = 0.6f;           // 60% wet - warm blend with clean signal
+                    OutputGain = 0.75f;   // Warm, present output level
+                    break;
+
+                case DistortionPreset.BassDrive:
+                    // Controlled distortion optimized for bass frequencies
+                    // Medium drive with careful output management for low-end
+                    Drive = 2.8f;         // Bass-friendly drive amount
+                    Mix = 0.8f;           // 80% wet - maintains some clean low-end
+                    OutputGain = 0.7f;    // Preserves bass presence
+                    break;
+
+                case DistortionPreset.FuzzBox:
+                    // Extreme vintage-style fuzzy distortion
+                    // Very high drive for classic fuzz box characteristics
+                    Drive = 8.5f;         // Extreme fuzz saturation
+                    Mix = 1.0f;           // 100% wet - full fuzz effect
+                    OutputGain = 0.3f;    // Low output due to extreme drive
+                    break;
+
+                case DistortionPreset.VocalSaturation:
+                    // Gentle saturation for vocal processing
+                    // Very subtle drive perfect for adding vocal character
+                    Drive = 1.4f;         // Very gentle saturation
+                    Mix = 0.4f;           // 40% wet - subtle character enhancement
+                    OutputGain = 0.9f;    // High output to maintain vocal presence
+                    break;
+
+                case DistortionPreset.DigitalCrush:
+                    // Harsh digital-style distortion for lo-fi effects
+                    // High drive with specific output characteristics
+                    Drive = 7.8f;         // High drive for digital artifacts
+                    Mix = 0.95f;          // 95% wet - almost full digital processing
+                    OutputGain = 0.35f;   // Lower output for harsh digital character
+                    break;
+            }
         }
 
         /// <summary>

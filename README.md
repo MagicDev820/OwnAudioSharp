@@ -33,6 +33,9 @@ OwnAudio is a platform-independent C# audio library that provides a high-level A
 - **Detecting musical chords from audio data** Real-time or offline chord detection from musical notes
 - **New feature: SourceSpark**, a useful resource for game developers, is ready. [See description below!](#sourcespark)
 
+## 🚧 Work in Progress
+- [x] Load an unlimited number of audio files (sound effects, noises, etc.), which can be played at any time during playback, even in a loop.
+
 ## Upcoming Features
 - Developing and testing mobile application support
 
@@ -42,14 +45,8 @@ Check out the sample application [OwnAudioSharpDemo](https://github.com/ModernMu
 
 ## Documentation
 
-Before using the API, I recommend reading the documentation!
-
  <a href="../../wiki">
-  <img src="https://img.shields.io/badge/Wiki-OwnAudio%20API%20documentation-blue" alt="Wiki OwnAudioSharp documentation">
-</a>
-
-<a href="../../wiki/OwnAudioSharp-Beginner's-Guide">
-  <img src="https://img.shields.io/badge/Wiki-OwnAudioSharp%20Beginner's%20Guide-blue" alt="Wiki OwnAudioSharp Beginner`s Guide">
+  <img src="https://img.shields.io/badge/Wiki-OwnAudio%20API%20documentation%20step-blue" alt="Wiki OwnAudio documentation">
 </a>
 
 ## Supported Systems

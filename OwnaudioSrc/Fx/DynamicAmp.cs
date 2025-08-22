@@ -4,6 +4,37 @@ using System;
 namespace Ownaudio.Fx
 {
     /// <summary>
+    /// Preset options for DynamicAmp configuration
+    /// </summary>
+    public enum DynamicAmpPreset
+    {
+        /// <summary>
+        /// Gentle compression for speech processing
+        /// </summary>
+        Speech,
+        /// <summary>
+        /// Moderate compression for music with preserved dynamics
+        /// </summary>
+        Music,
+        /// <summary>
+        /// Strong compression for broadcast/podcast content
+        /// </summary>
+        Broadcast,
+        /// <summary>
+        /// Aggressive limiting for maximum loudness
+        /// </summary>
+        Mastering,
+        /// <summary>
+        /// Subtle enhancement for live performance
+        /// </summary>
+        Live,
+        /// <summary>
+        /// Transparent processing for studio monitoring
+        /// </summary>
+        Transparent
+    }
+
+    /// <summary>
     /// An adaptive volume control class that can dynamically manage volume in real time
     /// while preserving audio dynamics.
     /// </summary>
@@ -214,6 +245,64 @@ namespace Ownaudio.Fx
             }
 
             lastRms = bufferRms;
+        }
+
+        /// <summary>
+        /// Sets predefined preset configurations for different use cases
+        /// </summary>
+        /// <param name="preset">The preset configuration to apply</param>
+        public void SetPreset(DynamicAmpPreset preset)
+        {
+            switch (preset)
+            {
+                case DynamicAmpPreset.Speech:
+                    targetRmsLevelDb = -12.0f;
+                    attackTime = 0.003f;
+                    releaseTime = 0.1f;
+                    noiseGate = 0.01f;
+                    maxGain = 6.0f;
+                    break;
+
+                case DynamicAmpPreset.Music:
+                    targetRmsLevelDb = -14.0f;
+                    attackTime = 0.01f;
+                    releaseTime = 0.3f;
+                    noiseGate = 0.002f;
+                    maxGain = 4.0f;
+                    break;
+
+                case DynamicAmpPreset.Broadcast:
+                    targetRmsLevelDb = -16.0f;
+                    attackTime = 0.001f;
+                    releaseTime = 0.05f;
+                    noiseGate = 0.008f;
+                    maxGain = 8.0f;
+                    break;
+
+                case DynamicAmpPreset.Mastering:
+                    targetRmsLevelDb = -8.0f;
+                    attackTime = 0.0001f;
+                    releaseTime = 0.02f;
+                    noiseGate = 0.001f;
+                    maxGain = 12.0f;
+                    break;
+
+                case DynamicAmpPreset.Live:
+                    targetRmsLevelDb = -18.0f;
+                    attackTime = 0.005f;
+                    releaseTime = 0.2f;
+                    noiseGate = 0.015f;
+                    maxGain = 3.0f;
+                    break;
+
+                case DynamicAmpPreset.Transparent:
+                    targetRmsLevelDb = -20.0f;
+                    attackTime = 0.02f;
+                    releaseTime = 0.5f;
+                    noiseGate = 0.001f;
+                    maxGain = 2.0f;
+                    break;
+            }
         }
 
         /// <summary>

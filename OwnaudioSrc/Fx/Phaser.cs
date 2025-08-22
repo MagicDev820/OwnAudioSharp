@@ -4,6 +4,54 @@ using System;
 namespace Ownaudio.Fx
 {
     /// <summary>
+    /// Phaser presets for different audio processing scenarios
+    /// </summary>
+    public enum PhaserPreset
+    {
+        /// <summary>
+        /// Classic vintage phaser - warm, musical sweep reminiscent of 70s rock
+        /// Moderate rate, deep modulation, medium feedback for that classic "swoosh"
+        /// </summary>
+        Vintage,
+
+        /// <summary>
+        /// Subtle ambient phaser - gentle movement for atmospheric textures
+        /// Slow rate, shallow depth, minimal feedback for background ambience
+        /// </summary>
+        Ambient,
+
+        /// <summary>
+        /// Fast tremolo-like phaser - rapid modulation for rhythmic effects
+        /// High rate, moderate depth, low feedback for pulsing rhythmic texture
+        /// </summary>
+        Tremolo,
+
+        /// <summary>
+        /// Deep space phaser - dramatic sweeps for psychedelic and experimental sounds
+        /// Slow rate, maximum depth, high feedback for dramatic swooshes
+        /// </summary>
+        DeepSpace,
+
+        /// <summary>
+        /// Guitar solo phaser - classic lead guitar phasing effect
+        /// Medium-fast rate, good depth, moderate feedback for cutting through mix
+        /// </summary>
+        GuitarSolo,
+
+        /// <summary>
+        /// Vocal phaser - gentle enhancement for vocal tracks
+        /// Slow rate, light depth, minimal feedback to add character without distraction
+        /// </summary>
+        Vocal,
+
+        /// <summary>
+        /// Synth pad phaser - lush modulation for synthesizer pads and strings
+        /// Medium rate, deep modulation, high feedback for evolving textures
+        /// </summary>
+        SynthPad
+    }
+
+    /// <summary>
     /// Phaser effect with all-pass filter stages
     /// </summary>
     public class Phaser : SampleProcessorBase
@@ -89,6 +137,85 @@ namespace Ownaudio.Fx
             for (int i = 0; i < _allPassFilters.Length; i++)
             {
                 _allPassFilters[i] = new AllPassFilter();
+            }
+        }
+
+        /// <summary>
+        /// Set phaser parameters using predefined presets
+        /// </summary>
+        public void SetPreset(PhaserPreset preset)
+        {
+            switch (preset)
+            {
+                case PhaserPreset.Vintage:
+                    // Classic 70s rock phaser sound - warm and musical
+                    // Medium rate for that classic sweep, good depth for character
+                    Rate = 0.6f;        // 0.6 Hz - classic sweep speed
+                    Depth = 0.8f;       // Deep modulation for pronounced effect
+                    Feedback = 0.65f;   // Moderate feedback for warmth without harshness
+                    Mix = 0.7f;         // Wet-heavy mix for classic phaser prominence
+                    Stages = 4;         // Classic 4-stage configuration
+                    break;
+
+                case PhaserPreset.Ambient:
+                    // Subtle atmospheric phasing for background textures
+                    // Very slow movement, gentle depth for unobtrusive ambience
+                    Rate = 0.2f;        // 0.2 Hz - very slow, atmospheric movement
+                    Depth = 0.4f;       // Shallow depth for subtlety
+                    Feedback = 0.3f;    // Low feedback for gentle character
+                    Mix = 0.3f;         // Dry-heavy mix to maintain original signal
+                    Stages = 6;         // More stages for smoother, more complex sweeps
+                    break;
+
+                case PhaserPreset.Tremolo:
+                    // Fast rhythmic phasing for pulsing effects
+                    // High rate creates tremolo-like rhythmic pulsing
+                    Rate = 4.0f;        // 4 Hz - fast rhythmic pulsing
+                    Depth = 0.6f;       // Moderate depth for clear rhythmic effect
+                    Feedback = 0.2f;    // Low feedback to avoid muddiness at high rates
+                    Mix = 0.8f;         // Heavy wet signal for pronounced rhythmic effect
+                    Stages = 3;         // Fewer stages for cleaner, faster response
+                    break;
+
+                case PhaserPreset.DeepSpace:
+                    // Dramatic psychedelic phasing for experimental sounds
+                    // Maximum depth and high feedback for otherworldly sweeps
+                    Rate = 0.3f;        // 0.3 Hz - slow, dramatic sweeps
+                    Depth = 1.0f;       // Maximum depth for extreme modulation
+                    Feedback = 0.85f;   // High feedback for dramatic resonance
+                    Mix = 0.9f;         // Almost entirely wet for maximum effect
+                    Stages = 8;         // Maximum stages for complex, evolving sweeps
+                    break;
+
+                case PhaserPreset.GuitarSolo:
+                    // Classic lead guitar phasing that cuts through the mix
+                    // Medium-fast rate with good presence and clarity
+                    Rate = 1.2f;        // 1.2 Hz - medium-fast sweep for energy
+                    Depth = 0.75f;      // Good depth for character without muddiness
+                    Feedback = 0.55f;   // Moderate feedback for presence
+                    Mix = 0.6f;         // Balanced mix to maintain note definition
+                    Stages = 4;         // Classic 4-stage for familiar guitar sound
+                    break;
+
+                case PhaserPreset.Vocal:
+                    // Gentle vocal enhancement without distraction
+                    // Slow, subtle movement to add character to vocal tracks
+                    Rate = 0.4f;        // 0.4 Hz - gentle, slow movement
+                    Depth = 0.5f;       // Moderate depth for character
+                    Feedback = 0.35f;   // Low feedback to avoid vocal muddiness
+                    Mix = 0.25f;        // Light mix to enhance without overpowering
+                    Stages = 6;         // More stages for smoother, more musical sweep
+                    break;
+
+                case PhaserPreset.SynthPad:
+                    // Lush modulation for synthesizer pads and strings
+                    // Medium rate with deep modulation for evolving textures
+                    Rate = 0.8f;        // 0.8 Hz - medium rate for evolving movement
+                    Depth = 0.85f;      // Deep modulation for lush textures
+                    Feedback = 0.75f;   // High feedback for rich harmonics
+                    Mix = 0.8f;         // Wet-heavy for lush, processed sound
+                    Stages = 6;         // More stages for complex, evolving character
+                    break;
             }
         }
 

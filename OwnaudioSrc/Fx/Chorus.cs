@@ -4,6 +4,60 @@ using System;
 namespace Ownaudio.Fx
 {
     /// <summary>
+    /// Chorus presets for different musical and production scenarios
+    /// </summary>
+    public enum ChorusPreset
+    {
+        /// <summary>
+        /// Subtle vocal doubling - gentle thickening for lead vocals
+        /// Slow modulation, shallow depth, moderate mix for natural enhancement
+        /// </summary>
+        VocalSubtle,
+
+        /// <summary>
+        /// Lush vocal chorus - rich, wide vocal texture
+        /// Medium speed, deep modulation, high mix for ethereal vocal sounds
+        /// </summary>
+        VocalLush,
+
+        /// <summary>
+        /// Classic guitar chorus - warm, swirling guitar tone
+        /// Medium-slow rate, moderate depth, balanced mix for classic rock/pop sound
+        /// </summary>
+        GuitarClassic,
+
+        /// <summary>
+        /// Shimmer guitar - bright, shimmering lead guitar effect
+        /// Fast modulation, deep depth, high mix for ambient and shoegaze styles
+        /// </summary>
+        GuitarShimmer,
+
+        /// <summary>
+        /// Synth pad enhancement - wide, evolving synthesizer textures
+        /// Very slow rate, deep modulation, many voices for ambient soundscapes
+        /// </summary>
+        SynthPad,
+
+        /// <summary>
+        /// String ensemble - orchestral string section simulation
+        /// Slow rate, moderate depth, multiple voices for realistic ensemble feel
+        /// </summary>
+        StringEnsemble,
+
+        /// <summary>
+        /// Vintage analog - emulates classic analog chorus pedals
+        /// Medium settings with characteristic analog warmth and movement
+        /// </summary>
+        VintageAnalog,
+
+        /// <summary>
+        /// Extreme modulation - intense, dramatic chorus effect
+        /// Fast rate, maximum depth, high mix for special effects and transitions
+        /// </summary>
+        Extreme
+    }
+
+    /// <summary>
     /// Chorus effect with multiple delayed voices
     /// </summary>
     public class Chorus : SampleProcessorBase
@@ -83,6 +137,87 @@ namespace Ownaudio.Fx
             for (int i = 0; i < _voicePhases.Length; i++)
             {
                 _voicePhases[i] = (float)(i * 2.0 * Math.PI / 6.0);
+            }
+        }
+
+        /// <summary>
+        /// Set chorus parameters using predefined presets
+        /// </summary>
+        public void SetPreset(ChorusPreset preset)
+        {
+            switch (preset)
+            {
+                case ChorusPreset.VocalSubtle:
+                    // Gentle vocal doubling for natural enhancement
+                    // Very slow modulation preserves vocal intelligibility
+                    Rate = 0.3f;      // 0.3 Hz - very slow, natural movement
+                    Depth = 0.2f;     // 20% - subtle modulation depth
+                    Mix = 0.3f;       // 30% - gentle blend with original
+                    Voices = 2;       // 2 voices - simple doubling effect
+                    break;
+
+                case ChorusPreset.VocalLush:
+                    // Rich, wide vocal texture for ethereal sounds
+                    // Medium speed with deeper modulation for spacious feel
+                    Rate = 0.8f;      // 0.8 Hz - noticeable but musical movement
+                    Depth = 0.6f;     // 60% - rich modulation for width
+                    Mix = 0.6f;       // 60% - prominent chorus effect
+                    Voices = 4;       // 4 voices - lush harmonic content
+                    break;
+
+                case ChorusPreset.GuitarClassic:
+                    // Warm, swirling guitar tone for classic rock/pop
+                    // Balanced settings for the iconic chorus guitar sound
+                    Rate = 0.5f;      // 0.5 Hz - classic chorus speed
+                    Depth = 0.4f;     // 40% - moderate depth for warmth
+                    Mix = 0.5f;       // 50% - balanced wet/dry mix
+                    Voices = 3;       // 3 voices - classic thickness
+                    break;
+
+                case ChorusPreset.GuitarShimmer:
+                    // Bright, shimmering lead guitar for ambient styles
+                    // Fast modulation with deep depth for sparkling texture
+                    Rate = 2.0f;      // 2.0 Hz - fast, shimmering movement
+                    Depth = 0.8f;     // 80% - deep modulation for sparkle
+                    Mix = 0.7f;       // 70% - prominent effect
+                    Voices = 5;       // 5 voices - complex harmonic content
+                    break;
+
+                case ChorusPreset.SynthPad:
+                    // Wide, evolving synthesizer textures for ambient music
+                    // Very slow, deep modulation with maximum voices
+                    Rate = 0.15f;     // 0.15 Hz - ultra-slow evolution
+                    Depth = 0.9f;     // 90% - maximum depth for wide stereo image
+                    Mix = 0.8f;       // 80% - heavily processed sound
+                    Voices = 6;       // 6 voices - maximum complexity
+                    break;
+
+                case ChorusPreset.StringEnsemble:
+                    // Orchestral string section simulation
+                    // Slow rate with moderate depth for realistic ensemble feel
+                    Rate = 0.4f;      // 0.4 Hz - natural string vibrato speed
+                    Depth = 0.3f;     // 30% - subtle like real string variations
+                    Mix = 0.4f;       // 40% - maintains string character
+                    Voices = 4;       // 4 voices - ensemble size simulation
+                    break;
+
+                case ChorusPreset.VintageAnalog:
+                    // Classic analog chorus pedal emulation
+                    // Medium settings with characteristic analog warmth
+                    Rate = 0.7f;      // 0.7 Hz - vintage pedal speed
+                    Depth = 0.5f;     // 50% - classic analog depth
+                    Mix = 0.45f;      // 45% - vintage pedal mix ratio
+                    Voices = 3;       // 3 voices - typical analog design
+                    break;
+
+                case ChorusPreset.Extreme:
+                    // Intense, dramatic chorus for special effects
+                    // Maximum settings for obvious, dramatic modulation
+                    Rate = 5.0f;      // 5.0 Hz - very fast modulation
+                    Depth = 1.0f;     // 100% - maximum depth
+                    Mix = 0.9f;       // 90% - almost completely wet
+                    Voices = 6;       // 6 voices - maximum complexity
+                    break;
             }
         }
 

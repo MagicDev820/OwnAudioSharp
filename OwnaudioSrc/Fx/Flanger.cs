@@ -4,6 +4,54 @@ using System;
 namespace Ownaudio.Fx
 {
     /// <summary>
+    /// Flanger presets for different audio processing scenarios
+    /// </summary>
+    public enum FlangerPreset
+    {
+        /// <summary>
+        /// Classic flanger - vintage tape-style flanging effect
+        /// Moderate rate and depth with balanced feedback for that classic swoosh
+        /// </summary>
+        Classic,
+
+        /// <summary>
+        /// Jet plane - fast, dramatic flanging reminiscent of aircraft sounds
+        /// High rate and depth with strong feedback for aggressive modulation
+        /// </summary>
+        JetPlane,
+
+        /// <summary>
+        /// Subtle chorus - gentle modulation for thickening without obvious effect
+        /// Slow rate, shallow depth, minimal feedback for transparent enhancement
+        /// </summary>
+        SubtleChorus,
+
+        /// <summary>
+        /// Vocal doubling - creates natural vocal doubling effect
+        /// Medium-slow rate, moderate depth, low feedback for vocal enhancement
+        /// </summary>
+        VocalDoubling,
+
+        /// <summary>
+        /// Guitar lead - dramatic lead guitar flanging for solos
+        /// Variable rate, deep modulation, high feedback for cutting through mix
+        /// </summary>
+        GuitarLead,
+
+        /// <summary>
+        /// Ambient wash - slow, ethereal flanging for atmospheric effects
+        /// Very slow rate, deep modulation, moderate feedback for dreamy textures
+        /// </summary>
+        AmbientWash,
+
+        /// <summary>
+        /// Percussive flanger - tight, rhythmic flanging for drums and percussion
+        /// Fast rate, moderate depth, low feedback to preserve transients
+        /// </summary>
+        Percussive
+    }
+
+    /// <summary>
     /// Flanger effect with variable delay modulation
     /// </summary>
     public class Flanger : SampleProcessorBase
@@ -77,6 +125,78 @@ namespace Ownaudio.Fx
             int maxDelaySamples = (int)(0.02 * sampleRate);
             _delayBuffer = new float[maxDelaySamples];
             _bufferIndex = 0;
+        }
+
+        /// <summary>
+        /// Set flanger parameters using predefined presets
+        /// </summary>
+        public void SetPreset(FlangerPreset preset)
+        {
+            switch (preset)
+            {
+                case FlangerPreset.Classic:
+                    // Classic tape flanger sound - balanced and musical
+                    // Medium rate for classic swoosh, good depth for character
+                    Rate = 0.7f;         // Classic moderate sweep speed
+                    Depth = 0.75f;       // Strong but not overwhelming modulation
+                    Feedback = 0.65f;    // Characteristic resonance without harshness
+                    Mix = 0.45f;         // Slightly dry-focused for musical balance
+                    break;
+
+                case FlangerPreset.JetPlane:
+                    // Aggressive jet plane flanging - dramatic and intense
+                    // Fast rate and deep modulation with strong feedback
+                    Rate = 2.8f;         // Fast sweep for aircraft-like effect
+                    Depth = 0.95f;       // Maximum modulation depth
+                    Feedback = 0.85f;    // High feedback for dramatic resonance
+                    Mix = 0.65f;         // Wet-focused for obvious effect
+                    break;
+
+                case FlangerPreset.SubtleChorus:
+                    // Gentle thickening effect - transparent and natural
+                    // Slow rate with shallow depth for chorus-like enhancement
+                    Rate = 0.25f;        // Slow, gentle modulation
+                    Depth = 0.35f;       // Shallow depth for subtlety
+                    Feedback = 0.25f;    // Minimal feedback to avoid obvious flanging
+                    Mix = 0.30f;         // Light wet signal for transparency
+                    break;
+
+                case FlangerPreset.VocalDoubling:
+                    // Natural vocal doubling - enhances without distraction
+                    // Medium-slow rate with controlled depth and feedback
+                    Rate = 0.4f;         // Slow enough to feel natural
+                    Depth = 0.55f;       // Moderate depth for presence
+                    Feedback = 0.35f;    // Low feedback to maintain clarity
+                    Mix = 0.35f;         // Balanced but dry-focused
+                    break;
+
+                case FlangerPreset.GuitarLead:
+                    // Cutting lead guitar flanger - dramatic and present
+                    // Variable rate with deep modulation for solos
+                    Rate = 1.5f;         // Medium-fast for movement without blur
+                    Depth = 0.85f;       // Deep modulation for character
+                    Feedback = 0.75f;    // Strong feedback for cutting through mix
+                    Mix = 0.55f;         // Wet-focused for effect prominence
+                    break;
+
+                case FlangerPreset.AmbientWash:
+                    // Ethereal atmospheric flanging - dreamy and spacious
+                    // Very slow rate with deep modulation for texture
+                    Rate = 0.15f;        // Very slow for dreamy movement
+                    Depth = 0.90f;       // Deep modulation for texture
+                    Feedback = 0.55f;    // Moderate feedback for richness
+                    Mix = 0.60f;         // Wet-focused for atmospheric effect
+                    break;
+
+                case FlangerPreset.Percussive:
+                    // Tight percussive flanging - preserves transients
+                    // Fast rate with controlled depth to maintain punch
+                    Rate = 3.5f;         // Fast rate for rhythmic effect
+                    Depth = 0.60f;       // Moderate depth to preserve attack
+                    Feedback = 0.40f;    // Low feedback to maintain clarity
+                    Mix = 0.40f;         // Balanced but preserving dry signal
+                    break;
+            }
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 ﻿using Ownaudio.Decoders;
 using Ownaudio.Decoders.FFmpeg;
 using Ownaudio.Decoders.MiniAudio;
+using Ownaudio.Engines;
 using Ownaudio.Exceptions;
 using Ownaudio.Processors;
 using Ownaudio.Sources.Extensions;
@@ -346,6 +347,10 @@ public partial class Source : ISource
 
         if (VolumeProcessor.Volume != 1.0f)
             VolumeProcessor.Process(samples);
+
+        OutputLevels = SourceManager.OutputEngineOptions.Channels ==  OwnAudioEngine.EngineChannels.Stereo
+            ? CalculateLevels.CalculateAverageStereoLevelsSpan(samples)
+            : CalculateLevels.CalculateAverageMonoLevelSpan(samples);
     }
 
     /// <summary>

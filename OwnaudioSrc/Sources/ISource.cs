@@ -106,4 +106,10 @@ public interface ISource : IDisposable
     /// </summary>
     /// <returns></returns>
     float[] GetFloatAudioData(TimeSpan position);
+
+    /// <summary>
+    /// Stereo audio output level. 
+    /// In the case of mono signal, only the left channel value changes.
+    /// </summary>
+    (float, float)? OutputLevels { get; } 
 }

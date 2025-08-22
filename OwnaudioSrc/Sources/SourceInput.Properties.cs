@@ -42,13 +42,13 @@ public partial class SourceInput : ISource
     /// <summary>
     /// Adjusts and stores the volume of the sourceInput.
     /// </summary>
-    public float Volume  { get => VolumeProcessor.Volume; set => VolumeProcessor.Volume = value.VerifyVolume(); }
+    public float Volume { get => VolumeProcessor.Volume; set => VolumeProcessor.Volume = value.VerifyVolume(); }
 
     /// <inheritdoc />
     public double Tempo { get; set; }
 
     /// <inheritdoc />
-    public double Pitch {  get; set; }
+    public double Pitch { get; set; }
 
     /// <summary>
     /// Processing unit connected to the sourceinput <see cref="ISampleProcessor"/>
@@ -79,4 +79,10 @@ public partial class SourceInput : ISource
     /// Gets <see cref="IAudioEngine"/> instance.
     /// </summary>
     protected IAudioEngine Engine { get; set; }
+    
+    /// <summary>
+    /// Stereo audio output level. 
+    /// In the case of mono signal, only the left channel value changes. 
+    /// </summary>
+    public (float, float)? OutputLevels { get; private set; }
 }

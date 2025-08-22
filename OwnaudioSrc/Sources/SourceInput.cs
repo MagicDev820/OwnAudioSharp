@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 
 using Ownaudio.Engines;
 using Ownaudio.Processors;
+using Ownaudio.Sources.Extensions;
 
 namespace Ownaudio.Sources
 {
@@ -93,6 +94,10 @@ namespace Ownaudio.Sources
                 if (useVolumeProcessor)
                     VolumeProcessor.Process(samples);
             }
+
+            OutputLevels = SourceManager.InputEngineOptions.Channels == OwnAudioEngine.EngineChannels.Stereo
+                ? CalculateLevels.CalculateAverageStereoLevelsSpan(samples)
+                : CalculateLevels.CalculateAverageMonoLevelSpan(samples);
         }
 
         /// <summary>

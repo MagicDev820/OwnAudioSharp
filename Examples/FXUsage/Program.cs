@@ -48,23 +48,17 @@ namespace Microphone
 
     public class InputProcessor : SampleProcessorBase
     {
-        Reverb reverb = new Reverb
-        (
-            size: 0.5f,        // Medium space, long reverb tail
-            damp: 0.45f,        // Moderate high frequency damping
-            wet: 0.35f,         // 35% effect - not too much reverb
-            dry: 0.65f,         // 65% dry signal - vocal intelligibility is maintained
-            stereoWidth: 0.8f,  // Good stereo space, but not too wide
-            sampleRate: SourceManager.OutputEngineOptions.SampleRate
-        );
+        Reverb reverb = new Reverb();
+        Delay delay = new Delay();
 
-        Delay delay = new Delay
-        (
-            time: 410,      // Delay time 410 ms
-            repeat: 0.4f,   // Rate of delayed signal feedback to the input 40%
-            mix: 0.35f,     // Delayed signal ratio in the mix 35%
-            sampleRate: SourceManager.OutputEngineOptions.SampleRate
-        );
+        public InputProcessor()
+        {
+            reverb.SampleRate = SourceManager.OutputEngineOptions.SampleRate;
+            reverb.SetPreset(ReverbPreset.VocalBooth);
+
+            delay.SampleRate = SourceManager.OutputEngineOptions.SampleRate;
+            delay.SetPreset(DelayPreset.TapeEcho);
+        }
 
         public override void Process(Span<float> sample)
         {
@@ -81,15 +75,13 @@ namespace Microphone
 
     public class MasterProcessor : SampleProcessorBase
     {
-        Compressor compressor = new Compressor
-        (
-            threshold: 0.5f,    // -6 dB
-            ratio: 4.0f,        // 4:1 compression ratio
-            attackTime: 100f,   // 100 ms
-            releaseTime: 200f,  // 200 ms
-            makeupGain: 1.0f,    // 0 dB
-            sampleRate: SourceManager.OutputEngineOptions.SampleRate
-        );
+        Compressor compressor = new Compressor();
+
+        public MasterProcessor()
+        {
+            compressor.SampleRate = SourceManager.OutputEngineOptions.SampleRate;
+            compressor.SetPreset(CompressorPreset.VocalGentle);
+        }
 
         public override void Process(Span<float> sample)
         {

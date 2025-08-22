@@ -94,5 +94,11 @@ namespace Ownaudio.Sources
         /// Gets the internal volume processor used to adjust sample amplitudes.
         /// </summary>
         private VolumeProcessor VolumeProcessor { get; } = new();
+
+        /// <summary>
+        /// Stereo audio output level. 
+        /// In the case of mono signal, only the left channel value changes. 
+        /// </summary>
+        public (float, float)? OutputLevels { get; private set; }
     }
 }

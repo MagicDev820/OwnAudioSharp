@@ -4,6 +4,54 @@ using System;
 namespace Ownaudio.Fx
 {
     /// <summary>
+    /// Overdrive presets for different musical styles and instruments
+    /// </summary>
+    public enum OverdrivePreset
+    {
+        /// <summary>
+        /// Clean boost - subtle warmth and presence without heavy distortion
+        /// Low gain, balanced tone, maintains natural character
+        /// </summary>
+        CleanBoost,
+
+        /// <summary>
+        /// Blues overdrive - warm, musical saturation for blues and classic rock
+        /// Medium gain, warm tone, vintage tube-like character
+        /// </summary>
+        Blues,
+
+        /// <summary>
+        /// Rock crunch - aggressive midrange punch for rock rhythm guitar
+        /// Higher gain, bright tone, cutting through mix
+        /// </summary>
+        RockCrunch,
+
+        /// <summary>
+        /// Lead guitar - sustained overdrive for solos and lead parts
+        /// High gain, bright tone, enhanced sustain
+        /// </summary>
+        Lead,
+
+        /// <summary>
+        /// Vintage tube - emulates classic tube amplifier breakup
+        /// Medium gain, warm tone, natural tube saturation
+        /// </summary>
+        VintugeTube,
+
+        /// <summary>
+        /// Bass overdrive - tailored for bass instruments
+        /// Lower gain, darker tone, maintains low-end definition
+        /// </summary>
+        Bass,
+
+        /// <summary>
+        /// Screamer - inspired by classic tube screamer pedals
+        /// Medium-high gain, mid-focused tone, tight response
+        /// </summary>
+        Screamer
+    }
+
+    /// <summary>
     /// Overdrive effect with tube-like saturation
     /// </summary>
     public class Overdrive : SampleProcessorBase
@@ -66,6 +114,78 @@ namespace Ownaudio.Fx
             Tone = tone;
             Mix = mix;
             OutputLevel = outputLevel;
+        }
+
+        /// <summary>
+        /// Set overdrive parameters using predefined presets
+        /// </summary>
+        public void SetPreset(OverdrivePreset preset)
+        {
+            switch (preset)
+            {
+                case OverdrivePreset.CleanBoost:
+                    // Subtle warmth and presence boost without heavy distortion
+                    // Low gain for transparency, balanced tone, full mix
+                    Gain = 1.3f;        // Minimal overdrive, just adding warmth
+                    Tone = 0.6f;        // Slightly bright for presence
+                    Mix = 0.7f;         // Blend with dry signal for naturalness
+                    OutputLevel = 0.9f; // Higher output to compensate for low gain
+                    break;
+
+                case OverdrivePreset.Blues:
+                    // Warm, musical saturation for blues and classic rock
+                    // Medium gain, warm tone for vintage tube character
+                    Gain = 2.2f;        // Sweet spot for blues overdrive
+                    Tone = 0.35f;       // Warm, woody tone
+                    Mix = 1.0f;         // Full wet signal for classic sound
+                    OutputLevel = 0.75f; // Moderate output level
+                    break;
+
+                case OverdrivePreset.RockCrunch:
+                    // Aggressive midrange punch for rock rhythm guitar
+                    // Higher gain, bright tone for cutting through mix
+                    Gain = 3.2f;        // Aggressive drive for rock crunch
+                    Tone = 0.75f;       // Bright and cutting
+                    Mix = 1.0f;         // Full overdrive sound
+                    OutputLevel = 0.7f; // Standard output level
+                    break;
+
+                case OverdrivePreset.Lead:
+                    // Sustained overdrive for solos and lead parts
+                    // High gain, bright tone, enhanced sustain
+                    Gain = 4.2f;        // High gain for sustain and saturation
+                    Tone = 0.8f;        // Bright for lead cut-through
+                    Mix = 1.0f;         // Pure overdrive signal
+                    OutputLevel = 0.65f; // Slightly lower to prevent clipping
+                    break;
+
+                case OverdrivePreset.VintugeTube:
+                    // Classic tube amplifier breakup emulation
+                    // Medium gain, warm tone, natural tube saturation
+                    Gain = 2.8f;        // Natural tube breakup level
+                    Tone = 0.4f;        // Warm vintage character
+                    Mix = 0.9f;         // Mostly overdriven with hint of dry
+                    OutputLevel = 0.8f; // Vintage-appropriate level
+                    break;
+
+                case OverdrivePreset.Bass:
+                    // Tailored for bass instruments
+                    // Lower gain, darker tone, maintains low-end definition
+                    Gain = 1.8f;        // Gentle overdrive preserving fundamentals
+                    Tone = 0.25f;       // Dark tone to maintain bass character
+                    Mix = 0.8f;         // Blend to preserve clean low-end
+                    OutputLevel = 0.85f; // Higher output for bass presence
+                    break;
+
+                case OverdrivePreset.Screamer:
+                    // Classic tube screamer style overdrive
+                    // Medium-high gain, mid-focused tone, tight response
+                    Gain = 3.5f;        // Classic screamer drive level
+                    Tone = 0.65f;       // Mid-focused, slightly bright
+                    Mix = 1.0f;         // Full effect for classic screamer sound
+                    OutputLevel = 0.7f; // Balanced output level
+                    break;
+            }
         }
 
         /// <summary>
