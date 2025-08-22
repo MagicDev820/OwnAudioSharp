@@ -57,7 +57,7 @@ namespace Microphone
             reverb.SetPreset(ReverbPreset.VocalBooth);
 
             delay.SampleRate = SourceManager.OutputEngineOptions.SampleRate;
-            delay.SetPreset(DelayPreset.TapeEcho);
+            delay.SetPreset(DelayPreset.Ambient);
         }
 
         public override void Process(Span<float> sample)

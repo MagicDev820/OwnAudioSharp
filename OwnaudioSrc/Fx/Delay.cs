@@ -109,9 +109,6 @@ namespace Ownaudio.Fx
             set => _dampingCoeff = Math.Max(0.0f, Math.Min(1.0f, value)); 
         }
 
-        /// <summary>
-        /// The sampling frequency (Hz)
-        /// </summary>
         public int SampleRate { get; set; } = 44100;
 
         /// <summary>
@@ -121,7 +118,7 @@ namespace Ownaudio.Fx
         /// <param name="repeat">The feedback rate (0.0 - 1.0).</param>
         /// <param name="mix">The mixing ratio of the original and delayed signal (0.0 - 1.0).</param>
         /// <param name="sampleRate">The sampling frequency (Hz).</param>
-        public Delay(int time = 410, float repeat = 0.4f, float mix = 0.35f, int sampleRate = 44100)
+        public Delay(int time = 650, float repeat = 0.55f, float mix = 0.45f, int sampleRate = 44100)
         {
             if (time <= 0)
                 throw new ArgumentException("The delay time must be positive.", nameof(time));
