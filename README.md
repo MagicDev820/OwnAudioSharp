@@ -39,9 +39,8 @@ analyzer.ProcessEQMatching("source.wav", "reference.wav", "mastered.wav");
 ```
 
 ⚡ **What you get:**
-- Intelligent 10-band EQ matching
-- Multiband compression across 4 frequency bands  
-- Psychoacoustic weighting and spectral masking
+- Intelligent EQ matching
+- Intelligent compression and dynamic amplification 
 - Distortion-protected automatic processing
 
 🎯 **Result:** Your source audio will sound exactly like the reference track - professional mastering studio quality.
@@ -215,11 +214,6 @@ public class MyAudioProcessor : SampleProcessorBase
             // Example: Simple gain adjustment
             samples[i] *= 0.5f;  // 50% volume
         }
-    }
-    
-    public override void Reset()
-    {
-        // Reset internal state if needed
     }
     
     public override void Reset()
