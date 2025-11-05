@@ -10,6 +10,10 @@
   <img src="https://img.shields.io/badge/Nuget-OwnAudioSharp%20Nuget%20Package-blue" alt="OwnAudioSharp Package">
 </a>
 
+<a href="https://github.com/ModernMube/OwnAudioSharpDemo">
+  <img src="https://img.shields.io/badge/Sample-OwnAudioSharp%20Demo%20Application-darkgreen" alt="OwnAudioSharp Demo">
+</a>
+
 ##
 
 **OwnAudioSharp** is a cross-platform C# audio library providing professional-grade audio playback, recording, and processing. Built with pure managed code using native system audio APIs - no external dependencies required.
@@ -26,13 +30,17 @@ Pre-2.0.0 versions relied on native libraries (miniaudio, portaudio, ffmpeg) and
 - ✅ Significant performance improvements
 - ⚠️ Legacy APIs marked as `[Obsolete]` - will be removed in future versions
 
+**Using OwnaudioSharp version 2 with older code:**
+If you need pre-2.0.0 functionality because you wrote your code for an older version of OwnaudioSharp, replace the **Ownaudio** namespaces in your code with the **OwnaudioLegacy** namespace.
+for example: **Ownaudio.Source** => **OwnaudioLegacy.Source**
+
 **Migration recommendation:** Use version 2.0.0 or later for all new projects. The new managed engine offers superior performance and maintainability.
 
 ## ✨ Key Features
 
 - **Cross-platform**: Windows (WASAPI), macOS (Core Audio), Linux (PulseAudio), iOS & Android (in progress)
 - **Dual API layers**: Core API (low-level control) and NET API (high-level features)
-- **Audio playback**: Support for MP3, WAV, FLAC
+- **Audio playback**: Support for MP3, WAV, FLAC and other formats
 - **Real-time processing**: Pitch shifting, tempo control, effects
 - **Audio mixing**: Multi-source mixing with synchronized playback
 - **Professional mastering**: AI-driven audio matchering and EQ analysis
@@ -108,6 +116,8 @@ See the [LICENSE](LICENSE) file for details.
 ## 🙏 Acknowledgements
 
 Special thanks to the creators of:
-- [DryWetMidi](https://github.com/melanchall/drywetmidi) - .NET library to work with MIDI data and MIDI devices
+- [Bufdio](https://github.com/luthfiampas/Bufdio) - Audio playback library for .NET
+- [FFmpeg.AutoGen](https://github.com/Ruslan-B/FFmpeg.AutoGen) - FFmpeg bindings for C#/.NET
 - [soundtouch.net](https://github.com/owoudenberg/soundtouch.net) - .NET wrapper for SoundTouch
 - [Avalonia](https://github.com/AvaloniaUI/Avalonia) - Cross-platform .NET UI framework
+- [SoundFlow](https://github.com/LSXPrime/SoundFlow) - Cross-platform .NET audio engine

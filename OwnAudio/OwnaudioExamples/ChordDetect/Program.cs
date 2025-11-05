@@ -14,7 +14,7 @@ namespace ChordDetect
                 try
                 {
 
-                    string audioFilePath = @"path/audio/music.mp3";
+                    string audioFilePath = @"D:\Sogorock\Ocam\2025\Lanyok\Peter Srámek - Lányok (Official Music Video)_audio_music.wav";
 
                     FileSource audioSource = new FileSource(audioFilePath);
 
