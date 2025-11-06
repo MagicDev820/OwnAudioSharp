@@ -944,7 +944,7 @@ source.Play();
 
 // Apply professional effects
 var reverb = new ReverbEffect { Mix = 0.3f, RoomSize = 0.7f };
-var compressor = new CompressorEffect { Threshold = -12, Ratio = 4 };
+var compressor = new CompressorEffect(threshold: 0.5f, ratio: 4.0f, sampleRate: 48000f);
 var sourceWithEffects = new SourceWithEffects(source, reverb, compressor);
 
 // Control playback
@@ -1165,7 +1165,7 @@ source.Seek(30.0); // seconds</code></pre>
         });
 
         // Countdown timer
-        const targetDate = new Date('2025-11-06T23:00:00').getTime();
+        const targetDate = new Date('2025-11-04T21:00:00').getTime();
         const githubBtn = document.getElementById('github-btn');
         const countdownDisplay = document.getElementById('countdown');
 
